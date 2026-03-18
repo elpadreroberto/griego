@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Griego Bíblico - ΕΛΛΗΝΙΚΗ</title>
+    <style>
+        :root {
+            --bg-page: #050a14; 
+            --card-bg: #1a2a44; 
+            --accent: #ffd700; /* Oro para el griego */
+            --text-dark: #0f172a;
+            --text-light: #f8fafc;
+            --primary-blue: #3b82f6; 
+            --meaning-color: #ffffff;
+            --teal-accent: #2dd4bf;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Times New Roman', serif;
+            background-color: var(--bg-page);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1 { font-size: 2.5rem; color: var(--accent); margin: 0; }
+        .greek-logo { font-size: 3rem; font-weight: bold; }
+
+        .progress-badge {
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--accent);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            margin-top: 10px;
+            display: inline-block;
+            border: 1px solid var(--accent);
+        }
+
+        .controls {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-nav { background: #1e293b; color: white; }
+        .btn-test { background: var(--teal-accent); color: var(--text-dark); }
+        .btn-alpha { background: #d97706; color: white; }
+        button:hover:not(:disabled) { opacity: 0.8; transform: translateY(-2px); }
+        button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            height: 380px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            box-sizing: border-box;
+            background-color: var(--card-bg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,215,0,0.1);
+        }
+
+        .card-front { color: white; text-align: center; }
+        .front-word { font-size: 5rem; font-weight: bold; margin-bottom: 15px; color: var(--accent); }
+        .front-verse { font-size: 1.15rem; color: #e2e8f0; line-height: 1.4; opacity: 0.9; }
+        .front-citation { display: block; margin-top: 5px; font-size: 0.85rem; font-weight: bold; color: var(--teal-accent); }
+        .card-back { transform: rotateY(180deg); color: white; text-align: center; }
+        .back-translit { font-size: 1.9rem; color: var(--accent); font-weight: 800; margin-bottom: 10px; font-style: italic; }
+        .back-meaning { font-size: 1.6rem; font-weight: 700; margin-bottom: 20px; color: var(--meaning-color); }
+        .back-verse { font-size: 1.15rem; font-style: italic; color: #e2e8f0; line-height: 1.4; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; }
+        .citation { display: block; margin-top: 10px; font-size: 0.95rem; font-weight: bold; color: var(--teal-accent); }
+
+        /* Test Overlay */
+        #test-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 10, 20, 0.98); z-index: 100; flex-direction: column;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+
+        .test-box {
+            background: #1e293b; padding: 40px; border-radius: 25px; width: 100%;
+            max-width: 500px; text-align: center; color: white; box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        }
+
+        .test-q { font-size: 2.8rem; font-weight: bold; margin-bottom: 20px; color: var(--accent); line-height: 1.2; }
+        .opt-grid { display: grid; gap: 10px; width: 100%; }
+        .opt-btn {
+            background: #334155; border: 2px solid #475569; padding: 15px;
+            border-radius: 12px; font-size: 1.1rem; color: white; cursor: pointer;
+            transition: 0.2s; font-weight: 600;
+        }
+        .opt-btn:hover { background: #475569; border-color: var(--accent); }
+
+        #result-box { display: none; }
+        .score-circle { font-size: 3rem; font-weight: bold; color: var(--accent); margin: 20px 0; }
+        .result-legend { font-size: 1.2rem; line-height: 1.5; color: #e2e8f0; margin-bottom: 20px; }
+        .emphasis { color: var(--teal-accent); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title-row">
+            <h1>Griego Bíblico</h1>
+            <span class="greek-logo">ΕΛΛΗΝΙΚΗ</span>
+        </div>
+        <div id="group-title" style="font-size: 1.3rem; color: #94a3b8; margin-top: 10px;">Cargando...</div>
+        <div class="progress-badge" id="progress-val">0% del Texto Griego</div>
+    </header>
+
+    <div class="controls">
+        <button class="btn-nav" id="btnPrev" onclick="moveGroup(-1)">← Anterior</button>
+        <button class="btn-nav" onclick="mixCards()">Mezclar</button>
+        <button class="btn-test" onclick="openTest()">Examen del Nivel</button>
+        <button class="btn-nav" id="btnNext" onclick="moveGroup(1)">Siguiente Nivel →</button>
+        <button class="btn-alpha" id="btnMode" onclick="toggleMode()">Modo: Alfabético (αβγ)</button>
+    </div>
+
+    <div class="grid" id="mainGrid"></div>
+
+    <!-- Interface del Test -->
+    <div id="test-overlay">
+        <div class="test-box" id="question-box">
+            <div id="test-header" style="color: #94a3b8; margin-bottom: 10px; font-weight: bold;">Pregunta 1/10</div>
+            <div class="test-q" id="test-q-text">ὁ</div>
+            <div class="opt-grid" id="test-options"></div>
+            <button class="btn-nav" style="margin-top: 30px; background: #ef4444;" onclick="closeTest()">Cancelar</button>
+        </div>
+
+        <div class="test-box" id="result-box">
+            <h2 style="margin-top: 0; color: var(--accent);">¡Resultado del Análisis!</h2>
+            <div class="score-circle" id="final-score">0/10</div>
+            <div class="result-legend" id="final-legend"></div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
+                <button class="btn-nav" id="btn-review" onclick="reviewMistakes()" style="background: #ef4444;">Repasar errores</button>
+                <button class="btn-test" onclick="startConversation()">Modo Lectura</button>
+                <button class="btn-nav" onclick="closeTest()">Seguir estudiando</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BATERÍA DE FRASES EXCLUSIVAS POR NIVEL ---
+        // level: 0-19 para numéricos, 'alpha', 'beta', 'gamma' para gramaticales
+        const conversationPhrases = [
+            // Nivel 1
+            { h: "Ἐν ἀρχῇ ἐποίησεν ὁ θεός", m: "En el principio creó Dios", level: 0 },
+            { h: "ὁ λόγος ἦν πρὸς τὸν θεόν", m: "La palabra estaba con Dios", level: 0 },
+            { h: "καὶ θεὸς ἦν ὁ λόγος", m: "Y Dios era la palabra", level: 0 },
+            { h: "αὐτὸς ἦν ἐν ἀρχῇ", m: "Él estaba en el principio", level: 0 },
+            // Nivel 2
+            { h: "εἶδεν ὁ θεὸς ὅτι καλόν", m: "Vio Dios que era bueno", level: 1 },
+            { h: "Ἰησοῦ Χριστοῦ υἱοῦ θεοῦ", m: "De Jesucristo, hijo de Dios", level: 1 },
+            { h: "ἐκ τοῦ οὐρανοῦ", m: "Desde el cielo", level: 1 },
+            { h: "οὕτως γὰρ ἠγάπησεν ὁ θεός", m: "Porque de tal manera amó Dios", level: 1 },
+            // Nivel 3
+            { h: "ἐποίησεν ὁ θεὸς τοὺς φωστῆρας", m: "Hizo Dios las lumbreras", level: 2 },
+            { h: "πάντα δι’ αὐτοῦ ἐγένετο", m: "Todo por él fue hecho", level: 2 },
+            { h: "μετὰ τοῦ θεοῦ", m: "Con Dios", level: 2 },
+            { h: "ἐγένετο ἄνθρωπος", m: "Apareció un hombre", level: 2 },
+            // Nivel 4
+            { h: "σὺ εἶ ὁ υἱός μου ὁ ἀγαπητός", m: "Tú eres mi hijo amado", level: 3 },
+            { h: "ἄκουε Ἰσραήλ", m: "Escucha Israel", level: 3 },
+            { h: "ἄγγελος κυρίου ἐφάνη", m: "Un ángel del Señor se apareció", level: 3 },
+            { h: "τὸ ὄνομα αὐτοῦ Ἰωάννης", m: "Su nombre es Juan", level: 3 },
+            // Nivel 5
+            { h: "ἀγαπᾷ τὸν ἀδελφὸν αὐτοῦ", m: "Ama a su hermano", level: 4 },
+            { h: "μαθηταί ἐστε", m: "Sois discípulos", level: 4 },
+            { h: "πιστεύω εἰς τὸν θεόν", m: "Creo en Dios", level: 4 },
+            // Nivel 6
+            { h: "ἡ βασιλεία σου", m: "Tu reino", level: 5 },
+            { h: "ὁ θεὸς ἀγάπη ἐστίν", m: "Dios es amor", level: 5 },
+            { h: "χάρις ὑμῖν καὶ εἰρήνη", m: "Gracia a vosotros y paz", level: 5 },
+            // Nivel 7
+            { h: "μὴ κρίνετε", m: "No juzguéis", level: 6 },
+            { h: "γέγραπται ἐν τῷ νόμῳ", m: "Está escrito en la ley", level: 6 },
+            { h: "ἐξῆλθεν ὁ σπείρων", m: "Salió el sembrador", level: 6 },
+            // Nivel 8
+            { h: "ἵνα πληρωθῇ τὸ ῥηθὲν", m: "Para que se cumpliera lo dicho", level: 7 },
+            { h: "ὁ λόγος σὰρξ ἐγένετο", m: "El verbo se hizo carne", level: 7 },
+            { h: "τὸ σῶμά μου", m: "Mi cuerpo", level: 7 },
+            // Nivel 9
+            { h: "ἐγώ εἰμι ἡ ὁδὸς", m: "Yo soy el camino", level: 8 },
+            { h: "ἀνέστη τῇ τρίτῃ ἡμέρᾳ", m: "Resucitó al tercer día", level: 8 },
+            { h: "τὸ φῶς τοῦ κόσμου", m: "La luz del mundo", level: 8 },
+            // Nivel 10
+            { h: "καθαροὶ τῇ καρδίᾳ", m: "Limpios de corazón", level: 9 },
+            { h: "δεῖξον ἡμῖν τὸν πατέρα", m: "Muéstranos al Padre", level: 9 },
+            { h: "ἐκ τοῦ στόματος", m: "De la boca", level: 9 },
+            // Nivel 11
+            { h: "ὁ θεὸς δίκαιος", m: "Dios es justo", level: 10 },
+            { h: "γίνου πιστὸς ἄχρι θανάτου", m: "Sé fiel hasta la muerte", level: 10 },
+            { h: "ἀγαθὸς ὁ κύριος", m: "Bueno es el Señor", level: 10 },
+            // Nivel 12
+            { h: "ἡ ἀλήθεια ἐλευθερώσει ὑμᾶς", m: "La verdad os hará libres", level: 11 },
+            { h: "ἀποκάλυψις Ἰησοῦ Χριστοῦ", m: "Revelación de Jesucristo", level: 11 },
+            { h: "ἡ σοφία τοῦ θεοῦ", m: "La sabiduría de Dios", level: 11 },
+            // Nivel 13
+            { h: "πορεύου εἰς εἰρήνην", m: "Ve en paz", level: 12 },
+            { h: "εἰσέρχεται εἰς τὴν πόλιν", m: "Entra en la ciudad", level: 12 },
+            { h: "φέρετε τὸν μόσχον", m: "Traed el becerro", level: 12 },
+            // Nivel 14
+            { h: "νῦν ἀπολύεις τὸν δοῦλόν σου", m: "Ahora despides a tu siervo", level: 13 },
+            { h: "σήμερον σωτηρία τῷ οἴκῳ", m: "Hoy ha venido la salvación a la casa", level: 13 },
+            { h: "τότε εἶπεν αὐτοῖς", m: "Entonces les dijo", level: 13 },
+            // Nivel 15
+            { h: "ἴδε ὁ ἀμνὸς τοῦ θεοῦ", m: "He aquí el cordero de Dios", level: 14 },
+            { h: "θυσίαν ζῶσαν τῷ θεῷ", m: "Sacrificio vivo a Dios", level: 14 },
+            { h: "τὸ αἷμα τοῦ Χριστοῦ", m: "La sangre de Cristo", level: 14 },
+            // Nivel 16
+            { h: "οἰκοδομήσω μου τὴν ἐκκλησίαν", m: "Edificaré mi iglesia", level: 15 },
+            { h: "Χριστός ἐστιν ἡ κεφαλή", m: "Cristo es la cabeza", level: 15 },
+            { h: "μέλη ἀλλήλων", m: "Miembros unos de otros", level: 15 },
+            // Nivel 17
+            { h: "ῥῦσαι ἡμᾶς ἀπὸ τοῦ πονηροῦ", m: "Líbranos del mal", level: 16 },
+            { h: "ὑπὲρ τῶν φίλων αὐτοῦ", m: "Por sus amigos", level: 16 },
+            { h: "σὺν τοῖς ἁγίοις", m: "Con los santos", level: 16 },
+            // Nivel 18
+            { h: "μετανοεῖτε", m: "Arrepentíos", level: 17 },
+            { h: "γινώσκομεν ὅτι ἀληθής", m: "Sabemos que es verdad", level: 17 },
+            { h: "ὁ νοῦς τοῦ κυρίου", m: "La mente del Señor", level: 17 },
+            // Nivel 19
+            { h: "δώδεκα κοφίνους", m: "Doce cestas", level: 18 },
+            { h: "ἑκατὸν πεντήκοντα τρεῖς", m: "Ciento cincuenta y tres", level: 18 },
+            { h: "εἷς κύριος", m: "Un solo Señor", level: 18 },
+            // Nivel 20
+            { h: "ἐγώ εἰμι τὸ Α καὶ τὸ Ω", m: "Yo soy el Alfa y la Omega", level: 19 },
+            { h: "εἰς τοὺς αἰῶνας τῶν αἰώνων", m: "Por los siglos de los siglos", level: 19 },
+            { h: "τὸ τέλος ἥκει", m: "El fin viene", level: 19 },
+            // Gramaticales
+            { h: "ἡ ἀλήθεια", m: "La verdad (Alfa Larga)", level: "alpha" },
+            { h: "ἡ δόξα τοῦ θεοῦ", m: "La gloria de Dios (Alfa Breve)", level: "beta" },
+            { h: "ἡ ἀγάπη μένει", m: "El amor permanece (Eta)", level: "gamma" }
+        ];
+
+        const groupsNum = [
+            { id: 0, name: "Nivel 1: Esenciales", percent: 38.5, cards: [ { h: "ὁ, ἡ, τό", t: "ho", m: "artículo", v: "ὁ λόγος", hv: "ὁ λόγος", c: "Jn 1,1" }, { h: "καί", t: "kai", m: "y, también", v: "καὶ ὁ λόγος", hv: "καὶ ὁ λόγος", c: "Jn 1,1" }, { h: "αὐτός", t: "autos", m: "él / mismo", v: "δι’ αὐτοῦ", hv: "δι’ αὐτοῦ", c: "Jn 1,3" }, { h: "σύ", t: "su", m: "tú", v: "σὺ εἶ", hv: "σὺ εἶ", c: "Jn 1,49" }, { h: "δέ", t: "de", m: "pero / y", v: "ἡ δὲ χάρις", hv: "ἡ δὲ χάρις", c: "Jn 1,17" }, { h: "ἐν", t: "en", m: "en", v: "ἐν τῷ κόσμῳ", hv: "ἐν τῷ κόσμῳ", c: "Jn 1,10" }, { h: "ἐγώ", t: "egō", m: "yo", v: "ἐγώ εἰμι", hv: "ἐγώ εἰμι", c: "Jn 8,12" }, { h: "εἰμί", t: "eimi", m: "ser", v: "ἦν ὁ λόγος", hv: "ἦν ὁ λόγος", c: "Jn 1,1" }, { h: "λέγω", t: "legō", m: "decir", v: "λέγει αὐτοῖς", hv: "λέγει αὐτοῖς", c: "Jn 1,38" }, { h: "εἰς", t: "eis", m: "hacia", v: "εἰς τὰ ἴδια", hv: "εἰς τὰ ἴδια", c: "Jn 1,11" } ] },
+            { id: 1, name: "Nivel 2: Teología I", percent: 46.2, cards: [ { h: "θεός", t: "theos", m: "Dios", v: "ὁ θεός", hv: "ὁ θεός", c: "Gn 1,1" }, { h: "ὅτι", t: "hoti", m: "que / porque", v: "εἶδεν ὅτι", hv: "εἶδεν ὅτι", c: "Gn 1,4" }, { h: "οὗτος", t: "houtos", m: "este", v: "οὗτος ἦλθεν", hv: "οὗτος ἦλθεν", c: "Jn 1,7" }, { h: "πᾶς", t: "pas", m: "todo", v: "πάντα ἐγένετο", hv: "πάντα ἐγένετο", c: "Jn 1,3" }, { h: "μή", t: "mē", m: "no", v: "ἵνα μὴ", hv: "ἵνα μὴ", c: "Jn 3,16" }, { h: "γάρ", t: "gar", m: "pues / porque", v: "οὕτως γὰρ", hv: "οὕτως γὰρ", c: "Jn 3,16" }, { h: "Ἰησοῦς", t: "Iēsous", m: "Jesús", v: "Ἰησοῦ Χριστοῦ", hv: "Ἰησοῦ Χριστοῦ", c: "Mt 1,1" }, { h: "ἐκ", t: "ek", m: "de / desde", v: "ἐκ τοῦ οὐρανοῦ", hv: "ἐκ τοῦ οὐρανοῦ", c: "Jn 1,32" }, { h: "ἐπί", t: "epi", m: "sobre", v: "ἐπὶ τῆς γῆς", hv: "ἐπὶ τῆς γῆς", c: "Gn 1,2" }, { h: "κύριος", t: "kurios", m: "Señor", v: "κύριος φωτισμός", hv: "κύριος φωτισμός", c: "Sal 26,1" } ] },
+            { id: 2, name: "Nivel 3: Acción", percent: 52.1, cards: [ { h: "ποιέω", t: "poieō", m: "hacer", v: "ἐποίησεν ὁ θεός", hv: "ἐποίησεν ὁ θεός", c: "Gn 1,1" }, { h: "ἄνθρωπος", t: "anthrōpos", m: "hombre", v: "ποιήσωμεν ἄνθρωπον", hv: "ποιήσωμεν ἄνθρωπον", c: "Gn 1,26" }, { h: "μετά", t: "meta", m: "con / después", v: "μετὰ τοῦ θεοῦ", hv: "μετὰ τοῦ θεοῦ", c: "Gn 5,22" }, { h: "ὁράω", t: "horaō", m: "ver", v: "εἶδεν τὸ φῶς", hv: "εἶδεν τὸ φῶς", c: "Gn 1,4" }, { h: "πρός", t: "pros", m: "con / hacia", v: "πρὸς τὸν θεόν", hv: "πρὸς τὸν θεόν", c: "Jn 1,1" }, { h: "γίνομαι", t: "ginomai", m: "llegar a ser", v: "ἐγένετο ἄνθρωπος", hv: "ἐγένετο ἄνθρωπος", c: "Jn 1,6" }, { h: "διά", t: "dia", m: "por / a través", v: "δι’ αὐτοῦ", hv: "δι’ αὐτοῦ", c: "Jn 1,3" }, { h: "πατήρ", t: "patēr", m: "padre", v: "δόξαν πατρός", hv: "δόξαν πατρός", c: "Jn 1,14" }, { h: "ἡμέρα", t: "hēmera", m: "día", v: "ἡμέρα μία", hv: "ἡμέρα μία", c: "Gn 1,5" }, { h: "πνεῦμα", t: "pneuma", m: "espíritu", v: "πνεῦμα θεοῦ", hv: "πνεῦμα θεοῦ", c: "Gn 1,2" } ] },
+            { id: 3, name: "Nivel 4: Identidad", percent: 56.4, cards: [ { h: "υἱός", t: "huios", m: "hijo", v: "σὺ εἶ ὁ υἱός", hv: "σὺ εἶ ὁ υἱός", c: "Mc 1,11" }, { h: "ἀκούω", t: "akouō", m: "oír", v: "ἄκουε Ἰσραήλ", hv: "ἄκουε Ἰσραήλ", c: "Dt 6,4" }, { h: "δίδωμι", t: "didōmi", m: "dar", v: "ἔδωκεν αὐτοῖς", hv: "ἔδωκεν αὐτοῖς", c: "Jn 1,12" }, { h: "ἔρχομαι", t: "erchomai", m: "venir", v: "ἔρχεται τὸ φῶς", hv: "ἔρχεται τὸ φῶς", c: "Jn 1,9" }, { h: "γυνή", t: "gunē", m: "mujer", v: "τί ἐμοὶ καὶ σοί", hv: "τί ἐμοὶ καὶ σοί", c: "Jn 2,4" }, { h: "χείρ", t: "cheir", m: "mano", v: "εἰς χεῖράς σου", hv: "εἰς χεῖράς σου", c: "Lc 23,46" }, { h: "γῆ", t: "gē", m: "tierra", v: "τὴν γῆν", hv: "τὴν γῆν", c: "Gn 1,1" }, { h: "ἄγγελος", t: "angelos", m: "ángel", v: "ἄγγελος κυρίου", hv: "ἄγγελος κυρίου", c: "Mt 1,20" }, { h: "ὄνομα", t: "onoma", m: "nombre", v: "τὸ ὄνομα αὐτοῦ", hv: "τὸ ὄνομα αὐτοῦ", c: "Lc 1,63" }, { h: "γινώσκω", t: "ginōskō", m: "conocer", v: "οὐκ ἔγνω", hv: "οὐκ ἔγνω", c: "Jn 1,10" } ] },
+            { id: 4, name: "Nivel 5: Fraternidad", percent: 60.2, cards: [ { h: "ἀδελφός", m: "hermano" }, { h: "λόγος", m: "palabra" }, { h: "οὐρανός", m: "cielo" }, { h: "μαθητής", m: "discípulo" }, { h: "λαμβάνω", m: "tomar" }, { h: "ἐκεῖνος", m: "aquel" }, { h: "πιστεύω", m: "creer" }, { h: "πίστις", m: "fe" }, { h: "ἅγιος", m: "santo" }, { h: "ἀποκρίνομαι", m: "responder" } ] },
+            { id: 5, name: "Nivel 6: El Reino", percent: 63.8, cards: [ { h: "ἀνήρ", m: "varón" }, { h: "βασιλεία", m: "reino" }, { h: "κατά", m: "según" }, { h: "παρά", m: "al lado de" }, { h: "ὑπό", m: "bajo" }, { h: "πόλις", m: "ciudad" }, { h: "ἀγάπη", m: "amor" }, { h: "χάρις", m: "gracia" }, { h: "κόσμος", m: "mundo" }, { h: "οἶδα", m: "saber" } ] },
+            { id: 6, name: "Nivel 7: Voluntad", percent: 66.5, cards: [ { h: "θέλω", m: "querer" }, { h: "λαλέω", m: "hablar" }, { h: "κρίνω", m: "juzgar" }, { h: "γράφω", m: "escribir" }, { h: "ἐξέρχομαι", m: "salir" }, { h: "εὑρίσκω", m: "hallar" }, { h: "ἐσθíω", m: "comer" }, { h: "βάλλω", m: "lanzar" }, { h: "ζητέω", m: "buscar" }, { h: "καλέω", m: "llamar" } ] },
+            { id: 7, name: "Nivel 8: Cumplimiento", percent: 69.1, cards: [ { h: "ἀγαπάω", m: "amar (verbo)" }, { h: "τηρέω", m: "guardar" }, { h: "πληρόω", m: "llenar" }, { h: "φανερόω", m: "manifestar" }, { h: "γεννάω", m: "engendrar" }, { h: "δόξα", m: "gloria" }, { h: "ἔθνος", m: "nación" }, { h: "ἐντολή", m: "mandamiento" }, { h: "σάρξ", m: "carne" }, { h: "σῶμα", m: "cuerpo" } ] },
+            { id: 8, name: "Nivel 9: Esperanza", percent: 71.5, cards: [ { h: "ψυχὴ", m: "alma" }, { h: "ἐλπίς", m: "esperanza" }, { h: "φῶς", m: "luz" }, { h: "σκότος", m: "tinieblas" }, { h: "οἶκος", m: "casa" }, { h: "ὁδός", m: "camino" }, { h: "θάλασσα", m: "mar" }, { h: "ἀνίστημι", m: "resucitar" }, { h: "ἵστημι", m: "estar de pie" }, { h: "τίθημι", m: "poner" } ] },
+            { id: 9, name: "Nivel 10: Sentidos", percent: 74.2, cards: [ { h: "δείκνυμι", m: "mostrar" }, { h: "ἀποκτείνω", m: "matar" }, { h: "σῴζω", m: "salvar" }, { h: "χαίρω", m: "alegrarse" }, { h: "φοβέω", m: "temer" }, { h: "μισέω", m: "odiar" }, { h: "ἔρχομαι", m: "venir" }, { h: "καρδία", m: "corazón" }, { h: "στόμα", m: "boca" }, { h: "πρόσωπον", m: "rostro" } ] },
+            { id: 10, name: "Nivel 11: Cualidades", percent: 76.1, cards: [ { h: "δίκαιος", m: "justo" }, { h: "πονηρός", m: "malo" }, { h: "μακάριος", m: "dichoso" }, { h: "νεκρός", m: "muerto" }, { h: "ἕτερος", m: "otro" }, { h: "ὅλος", m: "todo" }, { h: "ἀγαθός", m: "bueno" }, { h: "πιστός", m: "fiel" }, { h: "ἔρημος", m: "desierto" }, { h: "ἴδιος", m: "propio" } ] },
+            { id: 11, name: "Nivel 12: Juicio", percent: 77.8, cards: [ { h: "κρίσις", m: "juicio" }, { h: "σημεῖον", m: "señal" }, { h: "ἀλήθεια", m: "verdad" }, { h: "μαρτυρία", m: "testimonio" }, { h: "ἀποκάλυψις", m: "revelación" }, { h: "ἐπαγγελία", m: "promesa" }, { h: "παράκλητος", m: "consolador" }, { h: "συνείδησις", m: "conciencia" }, { h: "ὑπομονή", m: "paciencia" }, { h: "σοφία", m: "sabiduría" } ] },
+            { id: 12, name: "Nivel 13: Movimiento", percent: 78.9, cards: [ { h: "πορεύομαι", m: "ir / marchar" }, { h: "ἀπέρχομαι", m: "irse" }, { h: "εἰσέρχομαι", m: "entrar" }, { h: "προσέρχομαι", m: "acercarse" }, { h: "φέρω", m: "llevar" }, { h: "ἀνάγω", m: "subir" }, { h: "κατάγω", m: "bajar" }, { h: "πέμπω", m: "enviar" }, { h: "τρέχω", m: "correr" }, { h: "βαίνω", m: "ir" } ] },
+            { id: 13, name: "Nivel 14: Tiempo", percent: 79.8, cards: [ { h: "νῦν", m: "ahora" }, { h: "τότε", m: "entonces" }, { h: "ἔτι", m: "todavía" }, { h: "ἤδη", m: "ya" }, { h: "πάλιν", m: "otra vez" }, { h: "εὐθέως", m: "enseguida" }, { h: "πάντοτε", m: "siempre" }, { h: "σήμερον", m: "hoy" }, { h: "αὔριον", m: "mañana" }, { h: "πρωΐ", m: "temprano" } ] },
+            { id: 14, name: "Nivel 15: Templo", percent: 80.5, cards: [ { h: "ἱερόν", m: "templo" }, { h: "ναός", m: "santuario" }, { h: "θυσία", m: "sacrificio" }, { h: "ἀμνός", m: "cordero" }, { h: "αἷμα", m: "sangre" }, { h: "προσφορά", m: "ofrenda" }, { h: "βωμός", m: "altar" }, { h: "θυμίαμα", m: "incienso" }, { h: "εὐχή", m: "oración" }, { h: "λειτουργία", m: "servicio" } ] },
+            { id: 15, name: "Nivel 16: Ekklesia", percent: 81.2, cards: [ { h: "ἐκκλησία", m: "iglesia" }, { h: "πρεσβύτερος", m: "anciano" }, { h: "ἐπίσκοπος", m: "supervisor" }, { h: "διάκονος", m: "servidor" }, { h: "κοινωνία", m: "comunión" }, { h: "μέλος", m: "miembro" }, { h: "σῶμα", m: "cuerpo" }, { h: "κεφαλή", m: "cabeza" }, { h: "οἰκοδομή", m: "edificación" }, { h: "σύναξις", m: "reunión" } ] },
+            { id: 16, name: "Nivel 17: Relación", percent: 81.8, cards: [ { h: "ἀντί", m: "en lugar de" }, { h: "ἀπό", m: "de / lejos de" }, { h: "ἐξ", m: "fuera de" }, { h: "πρό", m: "antes de" }, { h: "σύν", m: "con" }, { h: "ὑπέρ", m: "por / a favor de" }, { h: "περί", m: "acerca de" }, { h: "ἄνευ", m: "sin" }, { h: "χωρίς", m: "aparte de" }, { h: "ἕνεκα", m: "a causa de" } ] },
+            { id: 17, name: "Nivel 18: Pensamiento", percent: 82.4, cards: [ { h: "νοῦς", m: "mente" }, { h: "φρόνησις", m: "prudencia" }, { h: "λογισμός", m: "razonamiento" }, { h: "metanoéō", m: "arrepentirse" }, { h: "noéō", m: "entender" }, { h: "γιγνώσκω", m: "conocer" }, { h: "ἐπίγνωσις", m: "conocimiento" }, { h: "ἀγνοέω", m: "ignorar" }, { h: "φαντάζομαι", m: "imaginarse" }, { h: "ἐνθύμησις", m: "pensamiento" } ] },
+            { id: 18, name: "Nivel 19: Cantidad", percent: 83.0, cards: [ { h: "εἷς", m: "uno" }, { h: "δύο", m: "dos" }, { h: "τρεῖς", m: "tres" }, { h: "τέσσαρες", m: "cuatro" }, { h: "πέντε", m: "cinco" }, { h: "δέκα", m: "diez" }, { h: "δώδεκα", m: "doce" }, { h: "ἑκατόν", m: "cien" }, { h: "χίλιοι", m: "mil" }, { h: "μύριοι", m: "diez mil" } ] },
+            { id: 19, name: "Nivel 20: Eternidad", percent: 83.5, cards: [ { h: "αἰών", m: "eternidad / siglo" }, { h: "τέλος", m: "fin / meta" }, { h: "ἄπειρος", m: "infinito" }, { h: "ἀθάνατος", m: "inmortal" }, { h: "ἀΐδιος", m: "eterno" }, { h: "μέλλων", m: "lo que vendrá" }, { h: "ἔσχατος", m: "último" }, { h: "καινός", m: "nuevo" }, { h: "παλαιός", m: "viejo" }, { h: "ἄλφα", m: "alfa" } ] }
+        ];
+
+        const groupsAlpha = [
+            { id: 'alpha', name: "Nivel α: Alfa Larga", percent: "Gramática", cards: [ { h: "ἡμέρα", m: "día" }, { h: "καρδία", m: "corazón" }, { h: "οἰκία", m: "casa" }, { h: "ἀλήθεια", m: "verdad" }, { h: "ἀμαρτία", m: "pecado" }, { h: "γενεά", m: "generación" }, { h: "ἐκκλησία", m: "iglesia" }, { h: "ἐπαγγελία", m: "promesa" }, { h: "ἐξουσία", m: "autoridad" }, { h: "θύρα", m: "puerta" } ] },
+            { id: 'beta', name: "Nivel β: Alfa Breve", percent: "Gramática", cards: [ { h: "γλῶσσα", m: "lengua" }, { h: "δόξα", m: "gloria" }, { h: "θάλασσα", m: "mar" }, { h: "ῥίζα", m: "raíz" }, { h: "τράπεζα", m: "mesa" } ] },
+            { id: 'gamma', name: "Nivel γ: Temas en Eta", percent: "Gramática", cards: [ { h: "ἀγάπη", m: "amor" }, { h: "ἀρχή", m: "principio" }, { h: "γραφή", m: "escritura" }, { h: "διαθήκη", m: "pacto" }, { h: "ἐντολή", m: "mandamiento" }, { h: "ζωή", m: "vida" }, { h: "κεφαλή", m: "cabeza" }, { h: "φωνή", m: "voz" }, { h: "ψυχή", m: "alma" }, { h: "εἰρήνη", m: "paz" } ] }
+        ];
+
+        // --- LÓGICA DE LA APLICACIÓN ---
+        let currentIdx = 0;
+        let isAlphaMode = false;
+        let testData = [];
+        let testScore = 0;
+        let testPos = 0;
+        let testMistakes = [];
+        let isConversationMode = false;
+
+        function toggleMode() {
+            isAlphaMode = !isAlphaMode;
+            currentIdx = 0;
+            const btn = document.getElementById('btnMode');
+            btn.innerText = isAlphaMode ? "Modo: Numérico (123)" : "Modo: Alfabético (αβγ)";
+            btn.style.background = isAlphaMode ? "#1e293b" : "#d97706";
+            load();
+        }
+
+        function getCurrentGroups() { return isAlphaMode ? groupsAlpha : groupsNum; }
+
+        function load() {
+            const currentGroups = getCurrentGroups();
+            const g = currentGroups[currentIdx];
+            if (!g) return;
+
+            document.getElementById('group-title').innerText = g.name;
+            document.getElementById('progress-val').innerText = isAlphaMode ? "Morfología" : `${g.percent}% del Corpus`;
+            updateNavButtons(currentGroups);
+
+            const grid = document.getElementById('mainGrid');
+            grid.innerHTML = '';
+            
+            if (!g.cards || g.cards.length === 0) {
+                grid.innerHTML = `<div style="text-align:center; width:100%; padding:50px; color:#94a3b8;">Sin datos.</div>`;
+                return;
+            }
+
+            g.cards.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="front-word">${c.h}</div>
+                            <div class="front-verse">${c.hv || ''} <span class="front-citation">${c.c || ''}</span></div>
+                        </div>
+                        <div class="card-back">
+                            <div class="back-translit">${c.t || ''}</div>
+                            <div class="back-meaning">${c.m}</div>
+                            <div class="back-verse">${c.v || ''}<span class="citation">${c.c || ''}</span></div>
+                        </div>
+                    </div>
+                `;
+                div.onclick = () => div.classList.toggle('flipped');
+                grid.appendChild(div);
+            });
+        }
+
+        function updateNavButtons(groups) {
+            document.getElementById('btnPrev').disabled = currentIdx === 0;
+            document.getElementById('btnNext').disabled = currentIdx === groups.length - 1;
+        }
+
+        function moveGroup(val) { currentIdx += val; load(); window.scrollTo(0,0); }
+        function mixCards() { getCurrentGroups()[currentIdx].cards.sort(() => Math.random() - 0.5); load(); }
+
+        function openTest() {
+            const currentGroups = getCurrentGroups();
+            if (currentGroups[currentIdx].cards.length === 0) return;
+            testData = [...currentGroups[currentIdx].cards].sort(() => Math.random() - 0.5);
+            testPos = 0; testScore = 0; testMistakes = []; isConversationMode = false;
+            document.getElementById('test-overlay').style.display = 'flex';
+            document.getElementById('question-box').style.display = 'block';
+            document.getElementById('result-box').style.display = 'none';
+            showQuestion();
+        }
+
+        function startConversation() {
+            // Filtrado ESTRICTO por nivel para evitar repeticiones
+            const currentGroups = getCurrentGroups();
+            const currentId = currentGroups[currentIdx].id;
+            
+            // Filtramos las frases que pertenecen únicamente a este ID de nivel
+            const levelSpecificPhrases = conversationPhrases.filter(p => p.level === currentId);
+            
+            if (levelSpecificPhrases.length === 0) {
+                // Fallback si no hay frases: usamos una genérica del pool pero avisamos internamente
+                testData = conversationPhrases.slice(0, 5); 
+            } else {
+                testData = [...levelSpecificPhrases].sort(() => Math.random() - 0.5);
+            }
+            
+            testPos = 0; testScore = 0; testMistakes = []; isConversationMode = true;
+            document.getElementById('test-header').innerText = "Examen de Lectura Bíblica";
+            document.getElementById('test-overlay').style.display = 'flex';
+            document.getElementById('question-box').style.display = 'block';
+            document.getElementById('result-box').style.display = 'none';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = testData[testPos];
+            document.getElementById('test-header').innerText = `Análisis ${testPos + 1} de ${testData.length}`;
+            document.getElementById('test-q-text').innerText = q.h;
+            
+            let options = [q.m];
+            const currentGroups = getCurrentGroups();
+            
+            // Generamos distractores basados en el modo actual
+            let allM = [];
+            if (isConversationMode) {
+                allM = conversationPhrases.map(p => p.m);
+            } else {
+                allM = currentGroups.flatMap(g => g.cards ? g.cards.map(c => c.m) : []);
+            }
+
+            // Seleccionar 3 distractores únicos
+            while(options.length < 4 && allM.length >= 4) {
+                let randomM = allM[Math.floor(Math.random() * allM.length)];
+                if(!options.includes(randomM)) options.push(randomM);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            const optGrid = document.getElementById('test-options');
+            optGrid.innerHTML = '';
+            options.forEach(o => {
+                const b = document.createElement('button');
+                b.className = 'opt-btn';
+                b.innerText = o;
+                b.onclick = () => checkAns(o === q.m);
+                optGrid.appendChild(b);
+            });
+        }
+
+        function checkAns(isCorrect) {
+            if(isCorrect) testScore++;
+            else testMistakes.push(testData[testPos]);
+            testPos++;
+            if(testPos < testData.length) showQuestion();
+            else showResults();
+        }
+
+        function showResults() {
+            document.getElementById('question-box').style.display = 'none';
+            document.getElementById('result-box').style.display = 'block';
+            document.getElementById('final-score').innerText = `${testScore} / ${testData.length}`;
+            const groupGoalPercent = getCurrentGroups()[currentIdx].percent || 100;
+            document.getElementById('final-legend').innerHTML = `Has acertado el <b>${((testScore/testData.length)*100).toFixed(0)}%</b>.<br><br>Capacidad de lectura: <span class="emphasis">${((testScore / testData.length) * (typeof groupGoalPercent === 'number' ? groupGoalPercent : 100)).toFixed(2)}%</span>.`;
+            document.getElementById('btn-review').style.display = testMistakes.length > 0 ? 'inline-block' : 'none';
+        }
+
+        function reviewMistakes() { testData = [...testMistakes]; testPos = 0; testScore = 0; testMistakes = []; document.getElementById('result-box').style.display = 'none'; document.getElementById('question-box').style.display = 'block'; showQuestion(); }
+        function closeTest() { document.getElementById('test-overlay').style.display = 'none'; }
+        window.onload = load;
+    </script>
+</body>
+</html>
